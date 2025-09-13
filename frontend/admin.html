@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Admin Panel</title></head>
+<body style="background:#000;color:#0f0;padding:20px;font-family:monospace">
+  <h1>Admin Terminal</h1>
+  <div>
+    <label>Admin Password: </label>
+    <input id="pw" type="password">
+    <button onclick="login()">Login</button>
+  </div>
+  <div id="panel" style="display:none;margin-top:20px">
+    <h2>Data</h2>
+    <pre id="dataPre" style="background:#111;padding:10px;border-radius:6px"></pre>
+    <h3>Update Plan Price</h3>
+    <div>
+      <select id="planSel"><option value="initiate">initiate</option><option value="quantum">quantum</option><option value="transcend">transcend</option></select>
+      <input id="newPrice" placeholder="price in ₹">
+      <button onclick="updatePlan()">Update</button>
+    </div>
+  </div>
+
+<script>
+async function login(){
+  const pw = document.getElementById('pw').value;
+  const res = await fetch('/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: pw })});
+  const j = await res.json();
+  if(j.success){
+    document.getElementById('panel').style.display = 'block';
+    loadData(pw);
+  } else alert('Wrong password');
+}
+
+async function loadData(pw){
+  const res = await fetch('/api/admin/data?pw=' + encodeURIComponent(pw));
+  const j = await res.json();
+  document.getElementById('dataPre').textContent = JSON.stringify(j, null, 2);
+}
+
+async function updatePlan(){
+  const pw = document.getElementById('pw').value;
+  const plan = document.getElementById('planSel').value;
+  const price = parseInt(document.getElementById('newPrice').value);
+  const res = await fetch('/api/admin/update-plan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pw, plan, price })});
+  const j = await res.json();
+  if(j.success) { alert('Updated'); loadData(pw); } else alert('Error');
+}
+</script>
+</body>
+</html>

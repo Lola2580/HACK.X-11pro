@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Wingo 1 Minute Master Predictor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+body,html{margin:0;padding:0;background:#070707;color:#eee;font-family:Arial}
+.center{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column}
+.login-box{background:rgba(255,255,255,0.03);padding:20px;border-radius:8px}
+input{padding:10px;margin:8px;border-radius:6px;border:none;width:220px}
+button{padding:10px 16px;border-radius:6px;border:none;background:#0f0f0f;color:#fff;cursor:pointer}
+#mainPage{display:none;padding:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px;border:1px solid #333;text-align:center}
+.highlight{background:#0b4}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="center">
+  <div class="login-box">
+    <h2>Access Terminal (Predictor)</h2>
+    <input id="password" placeholder="Enter your access key">
+    <br>
+    <button onclick="checkLogin()">Enter</button>
+    <p style="font-size:13px">Or <a href="/index.html">Buy Access</a></p>
+  </div>
+</div>
+
+<div id="mainPage" style="display:none;">
+  <h1>Wingo 1 Minute Master Predictor</h1>
+  <div id="status">Loading data...</div>
+  <div class="box">
+    <h2>Live Results</h2>
+    <table><thead><tr><th>Period</th><th>Number</th><th>Big/Small</th></tr></thead><tbody id="liveResults"></tbody></table>
+  </div>
+</div>
+
+<script>
+const API_VALIDATE = '/api/validate-key';
+const PRED_API = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
+
+async function checkLogin(){
+  const key = document.getElementById('password').value.trim();
+  if(!key){ alert('Enter key'); return; }
+  try{
+    const res = await fetch(API_VALIDATE, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key })});
+    const j = await res.json();
+    if(j.valid){
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('mainPage').style.display='block';
+      startFetching();
+    } else {
+      alert('Invalid or expired key: ' + (j.reason || ''));
+    }
+  }catch(e){
+    alert('Server error');
+    console.error(e);
+  }
+}
+
+async function startFetching(){
+  document.getElementById('status').textContent = 'Fetching live results...';
+  await fetchData();
+  setInterval(fetchData, 5000);
+}
+
+async function fetchData(){
+  try{
+    const r = await fetch(PRED_API + '?ts=' + Date.now());
+    const d = await r.json();
+    if(!d.data || !d.data.list) return;
+    const results = d.data.list.slice(0,7).map(x=>({
+      period:x.issueNumber, digit:x.number, bigSmall: parseInt(x.number) >= 5 ? 'Big' : 'Small'
+    }));
+    const tbody = document.getElementById('liveResults');
+    tbody.innerHTML = '';
+    results.forEach((r,i)=>{
+      const tr = document.createElement('tr');
+      if(i===0) tr.classList.add('highlight');
+      tr.innerHTML = '<td>'+r.period+'</td><td>'+r.digit+'</td><td>'+r.bigSmall+'</td>';
+      tbody.appendChild(tr);
+    });
+  }catch(e){
+    console.error(e);
+  }
+}
+</script>
+</body>
+</html>

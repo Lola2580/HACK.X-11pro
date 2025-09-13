@@ -1,0 +1,25 @@
+{
+  "plans": {
+    "initiate": {
+      "price": 600,
+      "durationDays": 5,
+      "maxDevices": 1
+    },
+    "quantum": {
+      "price": 2300,
+      "durationDays": 30,
+      "maxDevices": 1
+    },
+    "transcend": {
+      "price": 5700,
+      "durationDays": 0,
+      "maxDevices": 0
+    }
+  },
+  "orders": [],
+  "keys": [],
+  "admin": {
+    "password": "DOPAMIN"
+  },
+  "payments": []
+}

@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Quantum Predictor - Buy Access</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header style="padding:20px;background:#060606;color:#0ff">
+  <h1>Quantum Predictor - Access Plans</h1>
+  <a href="/admin.html" style="color:#fff;margin-left:20px">Access Terminal (Admin)</a>
+</header>
+
+<main style="padding:20px">
+  <section>
+    <h2>Plans</h2>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div style="background:#111;padding:16px;border-radius:8px">
+        <h3>Initiate</h3>
+        <p>5 day key • 1 device</p>
+        <p>₹600</p>
+        <button onclick="buy('initiate')">Buy Initiate</button>
+      </div>
+      <div style="background:#111;padding:16px;border-radius:8px">
+        <h3>Quantum</h3>
+        <p>1 month key • 1 device</p>
+        <p>₹2300</p>
+        <button onclick="buy('quantum')">Buy Quantum</button>
+      </div>
+      <div style="background:#111;padding:16px;border-radius:8px">
+        <h3>Transcend</h3>
+        <p>Unlimited • 1 device</p>
+        <p>₹5700</p>
+        <button onclick="buy('transcend')">Buy Transcend</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-top:24px">
+    <h3>UPI Pay (quick)</h3>
+    <p>Scan/Use UPI ID: <strong>yourupi@bank</strong></p>
+    <p>Or use QR shown here:</p>
+    <img src="assets/upi-sample.png" style="width:220px" alt="UPI QR (placeholder)">
+    <p>After payment through UPI, contact admin to mark the order paid or use the online flow below.</p>
+  </section>
+
+  <section style="margin-top:24px">
+    <h3>Online checkout (Razorpay placeholder)</h3>
+    <p>This opens a server-created order and then you can complete checkout using Razorpay on real deployment.</p>
+    <div id="checkoutStatus"></div>
+  </section>
+</main>
+
+<script>
+async function buy(plan){
+  document.getElementById('checkoutStatus').textContent = 'Creating order...';
+  const res = await fetch('/api/create-order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ plan })});
+  const j = await res.json();
+  if(j.error){ document.getElementById('checkoutStatus').textContent = 'Error: '+j.error; return; }
+  const order = j.order;
+  document.getElementById('checkoutStatus').textContent = 'Order created: ' + order.id + '. Use your payment method, then call verify-payment with the orderId.';
+  alert('Order created: ' + order.id + '\n\nThis scaffold does NOT open Razorpay checkout automatically. In production the frontend will open Razorpay with the order details.');
+  // For demo: simulate payment verification after 3s and show returned key
+  setTimeout(async ()=>{
+    const verify = await fetch('/api/verify-payment', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ orderId: order.id, paymentId: 'demo_pay_'+Date.now() })});
+    const v = await verify.json();
+    if(v.success){
+      alert('Payment accepted. Your access key: ' + v.key + (v.expiresAt ? '\\nExpires: ' + new Date(v.expiresAt).toLocaleString() : '\\nUnlimited'));
+      // show where to use key
+      window.location.href = '/Hack.x10.html';
+    } else {
+      alert('Verification failed');
+    }
+  }, 1500);
+}
+</script>
+</body>
+</html>
